@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis XV Años - Ivonne Guadalupe</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Pinyon+Script&family=Montserrat:wght@300;500&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--negro:#0b0608;--vino:#6e0f2b;--vino2:#a3193f;--oro:#e2bd86;--claro:#f6ecec}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--negro);color:var(--claro);font-family:Montserrat,sans-serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1500}
+#sobre{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;background:radial-gradient(circle at 50% 40%,#4a0a1e,var(--negro) 70%);transition:opacity 1.2s,visibility 1.2s}
+#sobre.fuera{opacity:0;visibility:hidden}
+.env{position:relative;width:300px;height:195px;background:linear-gradient(145deg,#7d1232,#3d0717);border:1px solid var(--oro);box-shadow:0 20px 50px #000;cursor:pointer;perspective:800px}
+.flap{position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(#94173b,#5c0c24);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .9s}
+.sello{position:absolute;left:50%;top:108px;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f7dfb4,#a87c42);color:#3d0717;font:600 20px/70px Cinzel,serif;box-shadow:0 5px 14px #0009;transition:.5s}
+.abierto .flap{transform:rotateX(180deg)}
+.abierto .sello{opacity:0;transform:translate(-50%,-50%) scale(1.8)}
+main{display:none}
+.activo main{display:block}
+section{padding:70px 20px;max-width:640px;margin:auto;position:relative}
+section+section::before{content:"✦";display:block;color:var(--oro);margin:-50px 0 45px;animation:brillo 2s infinite}
+.script{font-family:'Pinyon Script',cursive;font-weight:400;line-height:1.1;font-size:clamp(52px,14vw,82px);background:linear-gradient(100deg,var(--oro) 30%,#fff 50%,var(--oro) 70%) 0/250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite;padding:4px 10px}
+#nombre{font-size:clamp(68px,21vw,118px);margin:20px 0}
+.cap{font:600 15px Cinzel,serif;letter-spacing:4px;color:var(--oro);margin-bottom:16px}
+.txt{font:italic 500 23px/1.6 'Cormorant Garamond',serif;color:#e3d2d6}
+.dato{font:500 31px/1.3 'Cormorant Garamond',serif;margin:8px 0}
+.btn{display:inline-block;margin-top:22px;padding:15px 28px;border:1px solid var(--oro);background:linear-gradient(110deg,var(--vino) 40%,var(--vino2) 50%,var(--vino) 60%) 0/250% auto;color:#fff;font:500 12px Montserrat,sans-serif;letter-spacing:2px;text-transform:uppercase;text-decoration:none;cursor:pointer;animation:shimmer 3.5s linear infinite}
+.btn:hover{box-shadow:0 0 24px #e2bd8688}
+.marco{border:1px solid #e2bd8666;padding:34px 18px;background:linear-gradient(#6e0f2b44,#0000);box-shadow:0 0 40px #6e0f2b55}
+.cuenta,.cal{display:grid;gap:8px;max-width:360px;margin:25px auto}
+.cuenta{grid-template-columns:repeat(4,1fr)}
+.cuenta div{border:1px solid #e2bd8655;padding:14px 0;font-size:10px;background:#6e0f2b44}
+.cuenta b{display:block;font:600 27px Cinzel,serif;color:var(--oro)}
+.cal{grid-template-columns:repeat(7,1fr);font:500 18px/36px 'Cormorant Garamond',serif}
+.cal i{font:500 11px/36px Montserrat,sans-serif;color:var(--oro)}
+.cal .hoy{background:var(--vino2);border-radius:50%;animation:latido 1.8s infinite}
+iframe{width:100%;border:0;border-radius:8px;margin-top:22px}
+.mapa{height:270px;border:1px solid #e2bd8666}
+.fila{display:flex;gap:20px;padding:18px 0;border-bottom:1px solid #e2bd8644;font:500 23px 'Cormorant Garamond',serif;text-align:left}
+.fila b{font:600 16px/28px Cinzel,serif;color:var(--oro);min-width:80px}
+input,select,textarea{width:100%;max-width:400px;display:block;margin:0 auto 16px;padding:14px;background:#1a0b10;border:1px solid #e2bd8655;color:#fff;font:14px Montserrat,sans-serif;text-align:center}
+#musica{position:fixed;right:20px;bottom:20px;width:50px;height:50px;border-radius:50%;border:1px solid var(--oro);background:var(--vino);color:#fff;font-size:20px;z-index:900;display:none;cursor:pointer}
+.activo #musica{display:block}
+.rev{opacity:0;transform:translateY(60px);filter:blur(8px);transition:1.1s cubic-bezier(.2,.8,.2,1)}
+.rev.izq{transform:translateX(-70px)}
+.rev.der{transform:translateX(70px)}
+.rev.zoom{transform:scale(.7)}
+.rev.ver{opacity:1;transform:none;filter:none}
+#nombre span{display:inline-block;opacity:0;animation:letra .8s forwards;background:inherit;-webkit-background-clip:text;background-clip:text}
+#nombre{animation:none;background:none;color:var(--oro);text-shadow:0 0 22px #e2bd8677}
+@keyframes letra{from{opacity:0;transform:translateY(35px) rotate(12deg) scale(.5)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-250% 0}}
+@keyframes brillo{50%{opacity:.3;transform:scale(1.7) rotate(90deg)}}
+@keyframes latido{50%{box-shadow:0 0 18px var(--vino2);transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}canvas{display:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<audio id="audio" src="assets/song.mp3" loop></audio>
+<button id="musica" aria-label="Controlar música">♫</button>
+
+<div id="sobre">
+  <div><p class="cap">Mis XV años</p><h1 class="script">Ivonne<br>Guadalupe</h1></div>
+  <div class="env" id="env" role="button" tabindex="0" aria-label="Abrir invitación"><div class="flap"></div><div class="sello">IG</div></div>
+  <p class="cap">Toca para abrir</p>
+</div>
+
+<main>
+<section>
+  <p class="cap rev">Mis XV años</p>
+  <h1 class="script" id="nombre" aria-label="Ivonne Guadalupe"></h1>
+  <p class="txt rev zoom">Hay noches que se sueñan toda la vida. La mía está por llegar y quiero brillar en ella contigo.</p>
+</section>
+
+<section>
+  <p class="cap rev">Falta muy poco</p>
+  <div class="cuenta rev zoom" id="cuenta">
+    <div><b id="d">0</b>Días</div><div><b id="h">0</b>Horas</div><div><b id="m">0</b>Min</div><div><b id="s">0</b>Seg</div>
+  </div>
+  <p class="dato rev izq">Sábado 15 de mayo de 2027</p>
+  <h2 class="script rev der">Mayo</h2>
+  <div class="cal rev" id="cal"><i>D</i><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i></div>
+  <a class="btn rev" target="_blank" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=XV+A%C3%B1os+de+Ivonne+Guadalupe&dates=20270515T220000Z/20270516T070000Z&details=Misa+4:00+pm+y+recepci%C3%B3n+5:00+pm">Agendar evento</a>
+</section>
+
+<section>
+  <div class="marco rev zoom">
+    <p class="cap">Con el amor de mis padres</p>
+    <p class="dato rev izq">José Iván Cruz</p><p class="script" style="font-size:40px">&amp;</p><p class="dato rev der">Evelyn Sotelo</p>
+    <p class="cap rev" style="margin-top:32px">Y mi madrina</p>
+    <p class="dato rev">Ana Laura San Juan Basilio</p>
+  </div>
+</section>
+
+<section>
+  <h2 class="script rev">Itinerario</h2>
+  <div class="fila rev izq"><b>4:00 pm</b>Ceremonia religiosa</div>
+  <div class="fila rev der"><b>5:00 pm</b>Recepción</div>
+</section>
+
+<section>
+  <p class="cap rev">Ceremonia religiosa</p>
+  <p class="dato rev">Parroquia Nuestra Madre de Guadalupe</p>
+  <p class="txt rev">4:00 pm</p>
+  <!-- MAPA CEREMONIA: reemplazar src con "Insertar un mapa" de Google Maps -->
+  <iframe class="mapa rev zoom" title="Mapa de la parroquia" loading="lazy" src="https://www.google.com/maps?q=Parroquia+Nuestra+Madre+de+Guadalupe&output=embed"></iframe>
+  <a class="btn rev" target="_blank" href="https://maps.app.goo.gl/eF4CkQ1NaLft4RxCA?g_st=iw">Abrir en Google Maps</a>
+</section>
+
+<section>
+  <p class="cap rev">Recepción</p>
+  <p class="dato rev">Salón de Eventos Las Palmas</p>
+  <p class="txt rev">5:00 pm</p>
+  <!-- MAPA RECEPCIÓN: reemplazar src igual que arriba -->
+  <iframe class="mapa rev zoom" title="Mapa del salón" loading="lazy" src="https://www.google.com/maps?q=Salon+de+Eventos+Las+Palmas&output=embed"></iframe>
+  <a class="btn rev" target="_blank" href="https://maps.app.goo.gl/wWnpWYUA4AJ43zDZA?g_st=iw">Abrir en Google Maps</a>
+</section>
+
+<section>
+  <p class="cap rev">Código de vestimenta</p>
+  <h2 class="script rev zoom">Formal</h2>
+  <p class="txt rev">El negro con vino es un color especial, reservado para la quinceañera.</p>
+</section>
+
+<section>
+  <h2 class="script rev">Nuestra playlist</h2>
+  <p class="txt rev">Agrega las canciones que no pueden faltar en la pista.</p>
+  <iframe class="rev zoom" title="Playlist de Spotify" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" src="https://open.spotify.com/embed/playlist/5Mq47iuLXm7sN0ZSifF0w5?utm_source=generator&si=d2f23a89b9994227"></iframe>
+  <a class="btn rev" target="_blank" href="https://open.spotify.com/playlist/5Mq47iuLXm7sN0ZSifF0w5?si=c9e31cb5da744edc&pt=713aae60a0fa516fe0b7d5f9eca7fe95">Agregar canciones</a>
+</section>
+
+<section>
+  <h2 class="script rev">Galería en vivo</h2>
+  <p class="txt rev">Comparte las fotos y videos que tomes esa noche. Te sugerimos tener la app de Google Drive.</p>
+  <a class="btn rev" target="_blank" href="https://drive.google.com/drive/folders/1Mxx_eNeNoC1-txgrRhf8Y1UdUdr5fMTh?usp=sharing">Subir mis fotos</a>
+</section>
+
+<section>
+  <div class="marco rev zoom" id="pase" hidden style="margin-bottom:45px">
+    <p class="cap">Boleto VIP</p><p class="txt">Pases asignados</p>
+    <p class="script" id="pases">0</p><p class="txt">Muestra esta pantalla al llegar</p>
+  </div>
+  <h2 class="script rev">Confirma tu asistencia</h2>
+  <div class="rev">
+    <input id="rn" placeholder="Tu nombre y apellido" aria-label="Tu nombre">
+    <select id="rs" aria-label="¿Asistirás?"><option value="">¿Nos acompañarás?</option><option value="si">Con gusto asistiré</option><option value="no">No me será posible asistir</option></select>
+    <select id="rg" aria-label="Número de personas" hidden></select>
+    <button class="btn" id="confirmar">Confirmar por WhatsApp</button>
+  </div>
+  <h2 class="script rev" style="margin-top:60px">Muro de deseos</h2>
+  <div class="rev">
+    <input id="wn" placeholder="De parte de..." aria-label="De parte de">
+    <textarea id="wm" rows="3" placeholder="Deja un lindo mensaje para Ivonne..." aria-label="Mensaje"></textarea>
+    <button class="btn" id="enviar">Enviar mensaje</button>
+  </div>
+  <p class="script rev zoom" style="margin-top:60px">¡Te espero!</p>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), TEL="525617522529";
+
+// Nombre letra por letra
+function escribirNombre(){
+  let i=0;
+  $('nombre').innerHTML=['Ivonne','Guadalupe'].map(p=>[...p].map(l=>`<span style="animation-delay:${.5+i++*.09}s">${l}</span>`).join('')).join('<br>');
+}
+
+// Brillos, destellos y estallido
+const cv=$('fx'),cx=cv.getContext('2d');let P=[];
+function medir(){cv.width=innerWidth;cv.height=innerHeight}medir();addEventListener('resize',medir);
+function chispa(x,y,vx,vy,vida){P.push({x,y,vx,vy,vida,t:vida,r:Math.random()*4+1,c:Math.random()<.7?'#f3d29c':'#e0527a'})}
+(function pintar(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  if(P.length<70&&Math.random()<.4)chispa(Math.random()*cv.width,Math.random()*cv.height,0,-.2,120);
+  P=P.filter(p=>p.vida-->0);
+  for(const p of P){
+    p.x+=p.vx;p.y+=p.vy;p.vx*=.98;p.vy*=.98;
+    const a=Math.sin(Math.PI*p.vida/p.t),r=p.r*a;
+    cx.globalAlpha=a;cx.fillStyle=p.c;cx.beginPath();
+    cx.moveTo(p.x,p.y-r*2.5);
+    [[r*2.5,0],[0,r*2.5],[-r*2.5,0],[0,-r*2.5]].forEach(([dx,dy])=>cx.quadraticCurveTo(p.x,p.y,p.x+dx,p.y+dy));
+    cx.fill();
+  }
+  requestAnimationFrame(pintar);
+})();
+function estallido(x,y,n){for(let i=0;i<n;i++){const a=Math.random()*7,v=Math.random()*7+1;chispa(x,y,Math.cos(a)*v,Math.sin(a)*v,90)}}
+addEventListener('pointerdown',e=>estallido(e.clientX,e.clientY,12));
+
+// Sobre y música
+const audio=$('audio');let abierto=false;
+function abrir(){
+  if(abierto)return;abierto=true;
+  $('env').classList.add('abierto');estallido(innerWidth/2,innerHeight/2,160);
+  audio.play().catch(()=>$('musica').textContent='▶');
+  setTimeout(()=>{$('sobre').classList.add('fuera');document.body.classList.add('activo');escribirNombre();
+    const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('ver');ob.unobserve(e.target)}}),{threshold:.15});
+    document.querySelectorAll('.rev').forEach(el=>ob.observe(el));
+  },1100);
+}
+$('env').onclick=abrir;
+$('env').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')abrir()};
+$('musica').onclick=()=>{if(audio.paused){audio.play();$('musica').textContent='♫'}else{audio.pause();$('musica').textContent='▶'}};
+
+// Calendario: mayo 2027 inicia en sábado
+$('cal').insertAdjacentHTML('beforeend','<span></span>'.repeat(6)+Array.from({length:31},(_,i)=>`<span class="${i==14?'hoy':''}">${i+1}</span>`).join(''));
+
+// Cuenta atrás (hora del centro de México)
+const META=new Date('2027-05-15T16:00:00-06:00');
+function contar(){
+  const t=Math.max(0,META-Date.now())/1000;
+  $('d').textContent=Math.floor(t/86400);
+  $('h').textContent=Math.floor(t/3600)%24;
+  $('m').textContent=Math.floor(t/60)%60;
+  $('s').textContent=Math.floor(t)%60;
+}
+contar();setInterval(contar,1000);
+
+// Pases: ?id=1  o  ?p=3
+// Agregar invitados así:  "1":{nombre:"Familia Ejemplo",pases:3},
+const invitados={};
+const q=new URLSearchParams(location.search), inv=invitados[q.get('id')];
+const asignados=inv?inv.pases:parseInt(q.get('p')||q.get('pases'))||0;
+if(inv){$('rn').value=inv.nombre;$('rn').readOnly=true}
+if(asignados>0){$('pase').hidden=false;$('pases').textContent=asignados}
+$('rg').innerHTML='<option value="">¿Cuántas personas asisten?</option>'+Array.from({length:asignados||10},(_,i)=>`<option>${i+1}</option>`).join('');
+$('rs').onchange=()=>$('rg').hidden=$('rs').value!=='si';
+
+const wa=t=>window.open(`https://wa.me/${TEL}?text=${encodeURIComponent(t)}`,'_blank');
+$('confirmar').onclick=()=>{
+  const n=$('rn').value.trim(),s=$('rs').value,g=$('rg').value;
+  if(!n||!s||(s==='si'&&!g))return alert('Completa tu nombre, asistencia y número de personas.');
+  wa(s==='si'?`¡Hola! Soy ${n}. Confirmo con gusto mi asistencia a los XV años de Ivonne Guadalupe. Personas: ${g}.`:`¡Hola! Soy ${n}. Lamentablemente no podré asistir a los XV años de Ivonne Guadalupe. Gracias por la invitación.`);
+};
+$('enviar').onclick=()=>{
+  const n=$('wn').value.trim(),m=$('wm').value.trim();
+  if(!n||!m)return alert('Escribe tu nombre y tu mensaje.');
+  wa(`Hola Ivonne, soy ${n}. Te envío este mensaje con mucho cariño:\n\n"${m}"`);
+};
+</script>
+</body>
+</html>
